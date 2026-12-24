@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!--
+  صلاتي – مواقيت الصلاة في الوطن العربي
+  تطبيق ويب ثابت (Static PWA-ready) بدون خادم ولا مكتبات خارجية.
+  - الحساب الفلكي للمواقيت يتم محليًا في المتصفح.
+  - الحالة تُحفظ في localStorage تحت المفتاح "salati".
+  الهيكل: [1] الأنماط  [2] الواجهة  [3] الحساب الفلكي  [4] البيانات  [5] العرض  [6] التفاعل
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صلاتي – مواقيت الصلاة في الوطن العربي</title>
+<meta name="theme-color" content="#0b4d33">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="صلاتي – مواقيت الصلاة في الوطن العربي">
+<meta property="og:description" content="مواقيت الصلاة لجميع الدول والمدن العربية مع عداد تنازلي وتنبيهات وتاريخ هجري.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="صلاتي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4d33'/%3E%3Cpath d='M38 12a20 20 0 1 0 12 36A17 17 0 0 1 38 12z' fill='%23f3d77a'/%3E%3Cpath d='M47 14l1.6 4 4.2.5-3.1 2.8.9 4.2-3.6-2.2-3.6 2.2.9-4.2-3.1-2.8 4.2-.5z' fill='%23f3d77a'/%3E%3C/svg%3E"><meta name="description" content="مواقيت الصلاة اليومية والشهرية لجميع الدول والمدن العربية، مع عداد تنازلي للصلاة القادمة وتنبيهات وتاريخ هجري.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><div class="noscript">يرجى تفعيل JavaScript لعرض مواقيت الصلاة.</div></noscript>
+<div id="toast" role="status" aria-live="polite"></div>
+<header role="banner">
+<div class="logo"><svg width="42" height="42" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="16" fill="#ffffff14" stroke="#f3d77a" stroke-opacity=".55" stroke-width="2"/><path d="M38 12a20 20 0 1 0 12 36A17 17 0 0 1 38 12z" fill="#f3d77a"/><path d="M47 14l1.6 4 4.2.5-3.1 2.8.9 4.2-3.6-2.2-3.6 2.2.9-4.2-3.1-2.8 4.2-.5z" fill="#f3d77a"/></svg><span>صلاتي <small>مواقيت الصلاة</small></span></div>
+<div class="dates" id="dt"></div>
+<div class="clock" id="clk" role="timer" aria-label="الوقت الحالي">--:--:--</div>
+<button type="button" class="loc" id="locb" aria-label="تغيير المدينة" onclick="location.hash='cities'"></button>
+<svg class="mosque" aria-hidden="true" viewBox="0 0 400 60" preserveAspectRatio="none"><path fill="#f3d77a" d="M0 60V44h30V30l8-12 8 12v14h24c0-16 14-26 28-26s28 10 28 26h40V20h6V8l4-8 4 8v12h6v24h30c0-20 18-30 34-30s34 10 34 30h40V32l8-14 8 14v12h30V60z"/></svg>
+</header>
+<main id="app" aria-live="polite"></main>
+<nav id="nav" aria-label="التنقل الرئيسي"></nav>
+<script src="app.js" defer></script>
+</body>
+</html>
