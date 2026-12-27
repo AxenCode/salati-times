@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!--
+  صلاتي – مواقيت الصلاة في الوطن العربي
+  تطبيق ويب ثابت (Static PWA-ready) بدون خادم ولا مكتبات خارجية.
+  - الحساب الفلكي للمواقيت يتم محليًا في المتصفح.
+  - الحالة تُحفظ في localStorage تحت المفتاح "salati".
+  الهيكل: [1] الأنماط  [2] الواجهة  [3] الحساب الفلكي  [4] البيانات  [5] العرض  [6] التفاعل
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صلاتي – مواقيت الصلاة في الوطن العربي</title>
+<meta name="theme-color" content="#0b4d33">
+<link rel="manifest" href="manifest.json">
+
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmMyNDZiZjVmLTUzNjgtNDlkYS1iM2QzLTAxZDIwNGE0NjE4OAAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNowAvIhoX0zSSlMIctyCpIIwAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6N2Q0NGFkNmItOGVjMC00OWExLWE4ZjEtN2FlZjMzYmZiY2U2bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaJ7FuGQQJga4Fo2R2DKfEEQAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIGLygfVUrg/707pYbz/7MSWjsxJsj3ymbKgrR9m0YEH9pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2ibF8MbrA3yHWy7CQGK2rTHAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggJY5LQlJ2ymhJzpz5SOzcnzezUivQ49igA9jc7PQ49sxkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTpjMjQ2YmY1Zi01MzY4LTQ5ZGEtYjNkMy0wMWQyMDRhNDYxODgvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo4OWMzYmQ1My1jZThmLTQ1N2MtOGJiNC01MmFjMDE4OWYxZjByY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggYvKB9VSuD/vTulhvP/sxJaOzEmyPfKZsqCtH2bRgQf2iY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIL7kZ9VGJKC4kWhBdWxDkPOX1Y9hWzFQlkJiCkJSryNJomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIL/vNT24e5FQ4gyhtCmWIFbp4WtBTEV4GdebiC20QguXdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="صلاتي – مواقيت الصلاة في الوطن العربي">
+<meta property="og:description" content="مواقيت الصلاة لجميع الدول والمدن العربية مع عداد تنازلي وتنبيهات وتاريخ هجري.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="صلاتي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4d33'/%3E%3Cpath d='M38 12a20 20 0 1 0 12 36A17 17 0 0 1 38 12z' fill='%23f3d77a'/%3E%3Cpath d='M47 14l1.6 4 4.2.5-3.1 2.8.9 4.2-3.6-2.2-3.6 2.2.9-4.2-3.1-2.8 4.2-.5z' fill='%23f3d77a'/%3E%3C/svg%3E"><meta name="description" content="مواقيت الصلاة اليومية والشهرية لجميع الدول والمدن العربية، مع عداد تنازلي للصلاة القادمة وتنبيهات وتاريخ هجري.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== صلاتي: الأنماط (ألوان، تخطيط، مكونات، وضع ليلي) ===== */
+:root {
+  --bg: #f6f3ea;
+  --card: #fff;
+  --tx: #12301f;
+  --mu: #5d6b61;
+  --g: #0b4d33;
+  --g2: #146c47;
+  --au: #c49a2c;
+  --bd: #e4dcc5;
+  --hl: #fff6d9;
+  color-scheme: light;
+}
+
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08150f;
+    --card: #0f241a;
+    --tx: #f2ecd9;
+    --mu: #a9b8ac;
+    --g: #0b4d33;
+    --g2: #1b7d54;
+    --au: #e0b94a;
+    --bd: #1f3b2d;
+    --hl: #223a1a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #08150f;
+  --card: #0f241a;
+  --tx: #f2ecd9;
+  --mu: #a9b8ac;
+  --g: #0b4d33;
+  --g2: #1b7d54;
+  --au: #e0b94a;
+  --bd: #1f3b2d;
+  --hl: #223a1a;
+  color-scheme: dark;
+}
+
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top,0px);
+}
+
+html {
+  height: 100%;
+  scroll-padding-top: env(safe-area-inset-top,0px);
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: Tajawal,Tahoma,Arial,sans-serif;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom,0px));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 4l6 14 14-6-6 14 14 6-14 6 6 14-14-6-6 14-6-14-14 6 6-14-14-6 14-6-6-14 14 6z' fill='none' stroke='%23c49a2c' stroke-opacity='.13'/%3E%3C/svg%3E");
+}
+
+header {
+  background: linear-gradient(160deg,var(--g),#06301f);
+  color: #fff;
+  text-align: center;
+  padding: 18px 14px 70px;
+  position: relative;
+  overflow: hidden;
+}
+
+header svg.mosque {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  opacity: .22;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: #f3d77a;
+}
+
+.logo small {
+  font-weight: 500;
+  font-size: .85rem;
+  color: #fff;
+  opacity: .85;
+}
+
+.dates {
+  font-size: .9rem;
+  opacity: .92;
+  margin-top: 6px;
+  line-height: 1.7;
+}
+
+.clock {
+  font-size: 2.6rem;
+  font-weight: 800;
+  direction: ltr;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.loc {
+  display: inline-block;
+  margin-top: 4px;
+  background: #ffffff22;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: .95rem;
+  cursor: pointer;
+  border: 0;
+  color: #fff;
+  font: inherit;
+}
+
+main {
+  max-width: 760px;
+  margin: -52px auto 0;
+  padding: 0 12px;
+  position: relative;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px #0000000f;
+}
+
+.next {
+  text-align: center;
+  border-color: var(--au);
+}
+
+.next .cd {
+  font-size: 2.3rem;
+  font-weight: 800;
+  color: var(--au);
+  direction: ltr;
+}
+
+.next .nm {
+  color: var(--mu);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pc {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+}
+
+.pc b {
+  display: block;
+  font-size: 1.1rem;
+}
+
+.pc span {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--g2);
+  direction: ltr;
+  display: block;
+  margin-top: 4px;
+}
+
+.pc.on {
+  background: var(--hl);
+  border: 2px solid var(--au);
+}
+
+.pc.sr {
+  opacity: .85;
+}
+
+.pc small {
+  color: var(--mu);
+}
+
+.pc.on small {
+  color: var(--au);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 6px 4px 10px;
+  color: var(--g2);
+}
+
+select, input, button.b {
+  font: inherit;
+  color: var(--tx);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 10px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+button.b {
+  background: var(--g2);
+  color: #fff;
+  border: 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.b.alt {
+  background: var(--card);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--tx);
+  border-radius: 20px;
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip.sel {
+  background: var(--g2);
+  color: #fff;
+  border-color: var(--g2);
+}
+
+.tw {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .78rem;
+  text-align: center;
+  min-width: 0;
+}
+
+th, td {
+  padding: 7px 1px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--bd);
+}
+
+th {
+  color: var(--au);
+}
+
+td {
+  direction: ltr;
+}
+
+tr.td td {
+  background: var(--hl);
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bd);
+}
+
+.row:last-child {
+  border: 0;
+}
+
+.sw {
+  width: 46px;
+  height: 26px;
+  border-radius: 14px;
+  background: var(--bd);
+  position: relative;
+  border: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.sw:after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: .2s;
+}
+
+.sw.on {
+  background: var(--g2);
+}
+
+.sw.on:after {
+  right: 23px;
+}
+
+.mu {
+  color: var(--mu);
+  font-size: .88rem;
+  line-height: 1.8;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  border-top: 1px solid var(--bd);
+  display: flex;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+  z-index: 20;
+}
+
+nav a {
+  flex: 1;
+  text-align: center;
+  font-size: .78rem;
+  color: var(--mu);
+  text-decoration: none;
+  padding: 4px 2px;
+}
+
+nav a i {
+  display: flex;
+  justify-content: center;
+  font-style: normal;
+  margin-bottom: 3px;
+}
+
+nav a i svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+nav a.act {
+  color: var(--au);
+  font-weight: 700;
+}
+
+nav a.act i svg {
+  stroke-width: 2.2;
+}
+
+.loc svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  vertical-align: -3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#toast {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top,0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--g);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 14px;
+  z-index: 30;
+  display: none;
+}
+
+.err {
+  color: #c0392b;
+  font-weight: 700;
+}
+
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--au);
+  outline-offset: 2px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    transition: none!important;
+    animation: none!important;
+  }
+}
+
+.noscript {
+  padding: 20px;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ===== نظام زجاجي (Glassmorphism) ===== */
+:root {
+  --gl: rgba(255,255,255,.52);
+  --gl2: rgba(255,255,255,.72);
+  --glb: rgba(255,255,255,.7);
+  --gsh: 0 8px 32px rgba(11,77,51,.14);
+  --blur: blur(22px) saturate(170%);
+  --o1: rgba(196,154,44,.55);
+  --o2: rgba(20,108,71,.50);
+  --o3: rgba(88,166,196,.40);
+  --pg: linear-gradient(135deg,#eef3e6 0%,#f7efd6 50%,#dcebe0 100%);
+}
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --gl: rgba(255,255,255,.07);
+    --gl2: rgba(255,255,255,.12);
+    --glb: rgba(255,255,255,.15);
+    --gsh: 0 8px 32px rgba(0,0,0,.45);
+    --o1: rgba(224,185,74,.28);
+    --o2: rgba(27,125,84,.45);
+    --o3: rgba(40,100,150,.35);
+    --pg: linear-gradient(135deg,#06110b 0%,#0a1f15 50%,#07170f 100%);
+  }
+}
+:root[data-theme="dark"] {
+  --gl: rgba(255,255,255,.07);
+  --gl2: rgba(255,255,255,.12);
+  --glb: rgba(255,255,255,.15);
+  --gsh: 0 8px 32px rgba(0,0,0,.45);
+  --o1: rgba(224,185,74,.28);
+  --o2: rgba(27,125,84,.45);
+  --o3: rgba(40,100,150,.35);
+  --pg: linear-gradient(135deg,#06110b 0%,#0a1f15 50%,#07170f 100%);
+}
+body {
+  background: var(--pg) fixed;
+  padding-bottom: calc(100px + env(safe-area-inset-bottom,0px));
+}
+body:before, body:after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  animation: float 18s ease-in-out infinite alternate;
+}
+body:before {
+  width: 340px; height: 340px;
+  top: 8%; right: -90px;
+  background: radial-gradient(circle,var(--o1),transparent 70%);
+}
+body:after {
+  width: 420px; height: 420px;
+  bottom: 4%; left: -140px;
+  background: radial-gradient(circle,var(--o2),transparent 70%);
+  animation-duration: 24s;
+}
+@keyframes float {
+  to { transform: translate(-40px,60px) scale(1.15); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes glow {
+  50% { box-shadow: 0 0 0 1px var(--au), 0 0 28px var(--o1); }
+}
+header {
+  background: linear-gradient(160deg,rgba(14,92,60,.78),rgba(6,48,31,.72));
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid rgba(255,255,255,.22);
+  border-top: 0;
+  border-radius: 0 0 32px 32px;
+  box-shadow: var(--gsh), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.card, .pc, .chip, select, input, button.b.alt, nav, #toast {
+  background: var(--gl);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glb);
+  box-shadow: var(--gsh), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.card, .pc {
+  border-radius: 22px;
+  animation: rise .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.grid .pc:nth-child(2) { animation-delay: .05s; }
+.grid .pc:nth-child(3) { animation-delay: .1s; }
+.grid .pc:nth-child(4) { animation-delay: .15s; }
+.grid .pc:nth-child(5) { animation-delay: .2s; }
+.grid .pc:nth-child(6) { animation-delay: .25s; }
+.pc { transition: transform .25s, background .25s; }
+.pc:hover { transform: translateY(-3px); background: var(--gl2); }
+.next {
+  background: linear-gradient(135deg,var(--gl2),var(--gl));
+  border: 1px solid var(--au);
+}
+.pc.on {
+  background: linear-gradient(135deg,var(--gl2),var(--hl));
+  border: 1.5px solid var(--au);
+  animation: rise .55s both, glow 3.2s ease-in-out .6s infinite;
+}
+.chip { transition: transform .15s, background .2s; }
+.chip:active, button.b:active { transform: scale(.96); }
+.chip.sel, button.b {
+  background: linear-gradient(135deg,var(--g2),var(--g));
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(11,77,51,.35);
+}
+.loc {
+  background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.28);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+main { margin-top: -46px; }
+nav {
+  left: 12px; right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom,0px));
+  padding: 8px 6px;
+  border-radius: 26px;
+  background: var(--gl2);
+}
+nav a { border-radius: 18px; transition: background .2s, color .2s; }
+nav a.act { background: rgba(196,154,44,.18); }
+th, td, .row { border-color: var(--glb); }
+tr.td td { background: rgba(196,154,44,.18); }
+.sw { background: rgba(120,130,125,.35); }
+#toast { color: var(--tx); border-radius: 18px; }
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) .pc span, :root:not([data-theme="light"]) h2 { color: #8be0b3; }
+}
+:root[data-theme="dark"] .pc span, :root[data-theme="dark"] h2 { color: #8be0b3; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card, .pc, .chip, select, input, nav, #toast { background: var(--card); }
+}
+
+input[type="range"] { width: 100%; margin: 12px 0; accent-color: var(--au); }
+.mu a { color: var(--au); font-weight: 700; }
+
+</style>
+</head>
+<body>
+<noscript><div class="noscript">يرجى تفعيل JavaScript لعرض مواقيت الصلاة.</div></noscript>
+<div id="toast" role="status" aria-live="polite"></div>
+<header role="banner">
+<div class="logo"><svg width="42" height="42" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="16" fill="#ffffff14" stroke="#f3d77a" stroke-opacity=".55" stroke-width="2"/><path d="M38 12a20 20 0 1 0 12 36A17 17 0 0 1 38 12z" fill="#f3d77a"/><path d="M47 14l1.6 4 4.2.5-3.1 2.8.9 4.2-3.6-2.2-3.6 2.2.9-4.2-3.1-2.8 4.2-.5z" fill="#f3d77a"/></svg><span>صلاتي <small>مواقيت الصلاة</small></span></div>
+<div class="dates" id="dt"></div>
+<div class="clock" id="clk" role="timer" aria-label="الوقت الحالي">--:--:--</div>
+<button type="button" class="loc" id="locb" aria-label="تغيير المدينة" onclick="location.hash='cities'"></button>
+<svg class="mosque" aria-hidden="true" viewBox="0 0 400 60" preserveAspectRatio="none"><path fill="#f3d77a" d="M0 60V44h30V30l8-12 8 12v14h24c0-16 14-26 28-26s28 10 28 26h40V20h6V8l4-8 4 8v12h6v24h30c0-20 18-30 34-30s34 10 34 30h40V32l8-14 8 14v12h30V60z"/></svg>
+</header>
+<main id="app" aria-live="polite"></main>
+<nav id="nav" aria-label="التنقل الرئيسي"></nav>
+<script>
+"use strict";
+
+/* ===== [3] الحساب الفلكي: دوال مثلثية بالدرجات، اليوم الجولياني، موقع الشمس ===== */
+const $ = s => document.querySelector(s), esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])), D = Math.PI / 180, sin = x => Math.sin(x * D), cos = x => Math.cos(x * D), tan = x => Math.tan(x * D), asin = x => Math.asin(x) / D, acos = x => Math.acos(x) / D, atan2 = (a, b) => Math.atan2(a, b) / D, acot = x => Math.atan(1 / x) / D, fix = (a, b) => a - b * Math.floor(a / b);
+
+/* ===== [4] البيانات: الدول | المنطقة الزمنية | طريقة الحساب | المدن (اسم:عرض:طول) ===== */
+const C = "ليبيا|Africa/Tripoli|mwl|طرابلس:32.89:13.19,بنغازي:32.12:20.07,مصراتة:32.38:15.09,سبها:27.04:14.43,طبرق:32.08:23.98,البيضاء:32.77:21.75,درنة:32.77:22.64,المرج:32.49:20.83,صبراتة:32.79:12.49,الزاوية:32.76:12.73,الخمس:32.65:14.26,غريان:32.17:13.02,زوارة:32.93:12.08,نالوت:31.87:10.98,غدامس:30.13:9.5,غات:24.96:10.17,مرزق:25.91:13.92,أوباري:26.59:12.78,براك:27.55:14.27;مصر|Africa/Cairo|egy|القاهرة:30.04:31.24,الإسكندرية:31.2:29.92,الأقصر:25.69:32.64,أسوان:24.09:32.9,بورسعيد:31.26:32.3;تونس|Africa/Tunis|tun|تونس:36.81:10.18,صفاقس:34.74:10.76,سوسة:35.83:10.64;الجزائر|Africa/Algiers|alg|الجزائر:36.75:3.06,وهران:35.7:-0.63,قسنطينة:36.37:6.61;المغرب|Africa/Casablanca|mor|الرباط:34.02:-6.84,الدار البيضاء:33.57:-7.59,مراكش:31.63:-8,فاس:34.03:-5;موريتانيا|Africa/Nouakchott|mwl|نواكشوط:18.09:-15.98,نواذيبو:20.93:-17.03;السودان|Africa/Khartoum|egy|الخرطوم:15.5:32.56,بورتسودان:19.62:37.22,نيالا:12.05:24.88;السعودية|Asia/Riyadh|umq|مكة المكرمة:21.42:39.83,المدينة المنورة:24.47:39.61,الرياض:24.71:46.68,جدة:21.54:39.17,الدمام:26.43:50.1;الإمارات|Asia/Dubai|mwl|أبوظبي:24.45:54.38,دبي:25.2:55.27,الشارقة:25.35:55.42;قطر|Asia/Qatar|qat|الدوحة:25.29:51.53,الريان:25.29:51.42;الكويت|Asia/Kuwait|kwt|مدينة الكويت:29.38:47.99,الجهراء:29.35:47.68;البحرين|Asia/Bahrain|umq|المنامة:26.23:50.59,المحرق:26.26:50.61;عُمان|Asia/Muscat|mwl|مسقط:23.59:58.41,صلالة:17.02:54.09,صحار:24.35:56.71;اليمن|Asia/Aden|umq|صنعاء:15.37:44.19,عدن:12.78:45.04,تعز:13.58:44.02;العراق|Asia/Baghdad|mwl|بغداد:33.31:44.37,البصرة:30.51:47.78,الموصل:36.34:43.13,أربيل:36.19:44.01;الأردن|Asia/Amman|mwl|عمّان:31.95:35.93,إربد:32.56:35.85,العقبة:29.53:35;فلسطين|Asia/Hebron|mwl|القدس:31.77:35.21,غزة:31.5:34.47,رام الله:31.9:35.2;سوريا|Asia/Damascus|egy|دمشق:33.51:36.28,حلب:36.2:37.16,حمص:34.73:36.72;لبنان|Asia/Beirut|egy|بيروت:33.89:35.5,طرابلس:34.44:35.85,صيدا:33.56:35.37;جيبوتي|Africa/Djibouti|umq|جيبوتي:11.59:43.15;الصومال|Africa/Mogadishu|umq|مقديشو:2.05:45.32,هرجيسا:9.56:44.06;جزر القمر|Indian/Comoro|mwl|موروني:-11.7:43.26".split(";").map(s => { const [n, tz, m, cs] = s.split("|"); return { n, tz, m, c: cs.split(",").map(x => { const [a, b, c] = x.split(":"); return { n: a, lat: +b, lng: +c }; }) }; });
+
+/* طرق الحساب: [الاسم، زاوية الفجر، زاوية العشاء، (دقائق بعد المغرب)] */
+const M = { mwl: ["رابطة العالم الإسلامي", 18, 17], egy: ["الهيئة المصرية العامة للمساحة", 19.5, 17.5], umq: ["أم القرى (مكة المكرمة)", 18.5, 0, 90], khi: ["جامعة العلوم الإسلامية – كراتشي", 18, 18], isna: ["أمريكا الشمالية (ISNA)", 15, 15], tun: ["وزارة الشؤون الدينية – تونس", 18, 18], alg: ["وزارة الشؤون الدينية – الجزائر", 18, 17], mor: ["وزارة الأوقاف – المغرب", 19, 17], kwt: ["وزارة الأوقاف – الكويت", 18, 17.5], qat: ["قطر", 18, 0, 90] };
+
+/* الصلوات المعروضة */
+const P = [["fajr", "الفجر"], ["sunrise", "الشروق"], ["dhuhr", "الظهر"], ["asr", "العصر"], ["maghrib", "المغرب"], ["isha", "العشاء"]];
+
+/* الحالة العامة (تُحفظ في localStorage) */
+let S = { co: 7, ci: 0, my: null, method: null, asr: 1, theme: "", nt: { fajr: 1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1 }, ln: {}, snd: { on: 1, tone: "chime", vol: 0.8, custom: 0 } }, mo = 0, view = "home", lastN = 0, nkey = "";
+try {
+    Object.assign(S, JSON.parse(localStorage.getItem("salati") || "{}"));
+}
+catch (e) { }
+const save = () => { try {
+    localStorage.setItem("salati", JSON.stringify(S));
+}
+catch (e) { } };
+const city = () => S.my || C[S.co].c[S.ci] || C[S.co].c[0], tzn = () => S.my ? S.my.tz : C[S.co].tz, mkey = () => S.method || (S.my ? "mwl" : C[S.co].m);
+function jd(y, m, d) { if (m <= 2) {
+    y--;
+    m += 12;
+} const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
+function sp(j) { const d = j - 2451545, g = fix(357.529 + .98560028 * d, 360), q = fix(280.459 + .98564736 * d, 360), L = fix(q + 1.915 * sin(g) + .02 * sin(2 * g), 360), e = 23.439 - 3.6e-7 * d, ra = fix(atan2(cos(e) * sin(L), cos(L)) / 15, 24); return { dc: asin(sin(e) * sin(L)), eq: q / 15 - ra }; }
+function parts(ts, tz) { return Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(ts).map(x => [x.type, +x.value])); }
+function off(tz, y, m, d) { const dt = Date.UTC(y, m - 1, d, 12), p = parts(dt, tz); return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - dt) / 36e5; }
+
+/* حساب مواقيت يوم محدد: يرجع كائنًا بالطوابع الزمنية لكل صلاة */
+function calc(y, m, d) {
+    const c = city(), tz = tzn(), t0 = off(tz, y, m, d), me = M[mkey()], j = jd(y, m, d) - c.lng / 360, mid = t => fix(12 - sp(j + t / 24).eq, 24), ang = (a, t, ccw) => { const dc = sp(j + t / 24).dc, v = (-sin(a) - sin(dc) * sin(c.lat)) / (cos(dc) * cos(c.lat)); if (Math.abs(v) > 1)
+        return NaN; const h = acos(v) / 15; return mid(t) + (ccw ? -h : h); }, adj = t0 - c.lng / 15, dc13 = sp(j + 13 / 24).dc, mg = ang(.833, 18), h = { fajr: ang(me[1], 5, 1), sunrise: ang(.833, 6, 1), dhuhr: mid(12), asr: ang(-acot(S.asr + tan(Math.abs(c.lat - dc13))), 13), maghrib: mg, isha: me[3] ? mg + me[3] / 60 : ang(me[2], 18) }, r = {};
+    for (const k in h)
+        r[k] = Math.round((Date.UTC(y, m - 1, d) + (h[k] + adj - t0) * 36e5) / 6e4) * 6e4; /* تقريب لأقرب دقيقة */
+    return r;
+}
+const fmt = (ts, o) => isNaN(ts) ? "--:--" : new Intl.DateTimeFormat("ar-EG-u-nu-latn", Object.assign({ timeZone: tzn() }, o || { hour: "2-digit", minute: "2-digit", hour12: true })).format(ts);
+const pad = n => String(n).padStart(2, "0");
+
+/* تحديد الصلاة القادمة (والفجر غدًا بعد العشاء) */
+function nextP() { const now = Date.now(), p = parts(now, tzn()); let t = calc(p.year, p.month, p.day); for (const [k] of P) {
+    if (k != "sunrise" && t[k] > now)
+        return { k, ts: t[k], t };
+} const n = new Date(Date.UTC(p.year, p.month - 1, p.day + 1)), t2 = calc(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate()); return { k: "fajr", ts: t2.fajr, t }; }
+function toast(s) { const e = $("#toast"); e.textContent = s; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 5000); }
+
+/* ===== [5] العرض: يُستدعى كل ثانية لتحديث الساعة والعداد والتنبيهات ===== */
+function tick() {
+    const now = Date.now(), tz = tzn();
+    $("#clk").textContent = fmt(now, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+    const n = nextP();
+    if (n.k + n.ts != nkey) {
+        nkey = n.k + n.ts;
+        render();
+    }
+    const l = Math.max(0, n.ts - now), el = $("#cd");
+    if (el)
+        el.textContent = pad(Math.floor(l / 36e5)) + ":" + pad(Math.floor(l % 36e5 / 6e4)) + ":" + pad(Math.floor(l % 6e4 / 1e3));
+    checkN();
+}
+function head() { const now = Date.now(); $("#dt").innerHTML = new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn", { dateStyle: "long", timeZone: tzn() }).format(now) + "<br>" + new Intl.DateTimeFormat("ar-u-ca-gregory-nu-latn", { dateStyle: "full", timeZone: tzn() }).format(now); $("#locb").innerHTML = PIN + " " + (S.my ? "" : C[S.co].n + " – ") + city().n + " ▾"; }
+const PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const IC = p => '<svg viewBox="0 0 24 24">' + p + '</svg>';
+const TABS = [["home", IC('<path d="M5 21v-7a7 7 0 0 1 14 0v7M12 7V3m-1.500 2h3M3 21h18M9.500 21v-3a2.500 2.500 0 0 1 5 0v3"/>'), "الرئيسية"], ["month", IC('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'), "الشهري"], ["cities", IC('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.500 3.500 3.500 14.500 0 18M12 3c-3.500 3.500-3.500 14.500 0 18"/>'), "المدن"], ["settings", IC('<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'), "الإعدادات"], ["about", IC('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.01"/>'), "عن الموقع"]];
+function render() { head(); $("#nav").innerHTML = TABS.map(t => `<a href="#${t[0]}" class="${t[0] == view ? "act" : ""}"><i>${t[1]}</i>${t[2]}</a>`).join(""); $("#app").innerHTML = V[view](); }
+
+/* صفحات التطبيق (hash routing): home / month / cities / settings / about */
+const V = {
+    home() {
+        const p = parts(Date.now(), tzn()), t = calc(p.year, p.month, p.day), n = nextP(), nm = P.find(x => x[0] == n.k)[1];
+        return `<div class="card next"><div class="nm">الصلاة القادمة: <b>${nm}</b> – ${fmt(n.ts)}</div><div class="cd" id="cd">--:--:--</div><div class="nm">الوقت المتبقي</div></div><div class="grid">${P.map(([k, a]) => `<div class="pc ${k == "sunrise" ? "sr" : ""} ${k == n.k ? "on" : ""}"><b>${a}</b><span>${fmt(t[k])}</span>${k == n.k ? "<small>الصلاة القادمة</small>" : k == "sunrise" ? "<small>ليست صلاة</small>" : ""}</div>`).join("")}</div><div class="card mu" style="margin-top:12px">طريقة الحساب: ${M[mkey()][0]} · العصر: ${S.asr == 2 ? "حنفي" : "جمهور (شافعي/مالكي/حنبلي)"}<br><button type="button" class="b alt" style="margin-top:10px" onclick="share()">مشاركة المواقيت</button></div>`;
+    },
+    month() {
+        const p = parts(Date.now(), tzn()), b = new Date(Date.UTC(p.year, p.month - 1 + mo, 1)), y = b.getUTCFullYear(), m = b.getUTCMonth() + 1, n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        let r = "";
+        for (let d = 1; d <= n; d++) {
+            const t = calc(y, m, d), w = new Intl.DateTimeFormat("ar", { weekday: "short", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+            r += `<tr class="${mo == 0 && d == p.day ? "td" : ""}"><td style="direction:rtl">${w} ${d}</td>${P.map(([k]) => `<td>${fmt(t[k]).replace(/\s*[صم]\s*$/, "")}</td>`).join("")}</tr>`;
+        }
+        return `<div class="card"><div class="row"><button type="button" class="chip" onclick="mo++;render()">التالي ›</button><b>${new Intl.DateTimeFormat("ar-u-nu-latn", { month: "long", year: "numeric", timeZone: "UTC" }).format(b)}</b><button type="button" class="chip" onclick="mo--;render()">‹ السابق</button></div><div class="tw"><table><tr><th>اليوم</th>${P.map(x => `<th>${x[1]}</th>`).join("")}</tr>${r}</table></div></div>`;
+    },
+    cities() {
+        const q = (window.q || "").trim(), all = [];
+        if (q)
+            C.forEach((c, i) => c.c.forEach((x, j) => { if ((x.n + " " + c.n).includes(q))
+                all.push([i, j]); }));
+        return `<div class="card"><h2>بحث عن مدينة</h2><input id="qi" type="search" aria-label="بحث عن مدينة" autocomplete="off" placeholder="اكتب اسم مدينة أو دولة…" value="${esc(q)}" oninput="window.q=this.value;sq()"><div class="chips" id="rs">${rs(all)}</div></div><div class="card"><h2>اختر الدولة</h2><select onchange="S.co=+this.value;S.ci=0;S.my=null;save();nkey='';render()">${C.map((c, i) => `<option value="${i}" ${i == S.co && !S.my ? "selected" : ""}>${c.n}</option>`).join("")}</select><div class="chips">${C[S.co].c.map((c, i) => `<button type="button" class="chip ${i == S.ci && !S.my ? "sel" : ""}" onclick="pick(${S.co},${i})">${c.n}</button>`).join("")}</div></div><div class="card"><button type="button" class="b" onclick="geo()">تحديد موقعي الجغرافي</button><div class="mu" id="gm">يتم استخدام موقعك داخل المتصفح فقط ولا يُرسل لأي جهة.</div></div>`;
+    },
+    settings() {
+        const nt = ("Notification" in window) ? Notification.permission : "denied";
+        return `<div class="card"><h2>طريقة الحساب</h2><select onchange="S.method=this.value||null;save();nkey='';render()"><option value="">تلقائي حسب الدولة (${M[C[S.co].m][0]})</option>${Object.keys(M).map(k => `<option value="${k}" ${S.method == k ? "selected" : ""}>${M[k][0]}</option>`).join("")}</select><h2>المذهب في صلاة العصر</h2><div class="chips"><button type="button" class="chip ${S.asr == 1 ? "sel" : ""}" onclick="S.asr=1;save();nkey='';render()">جمهور (ظل = 1)</button><button type="button" class="chip ${S.asr == 2 ? "sel" : ""}" onclick="S.asr=2;save();nkey='';render()">حنفي (ظل = 2)</button></div></div><div class="card"><h2>التنبيهات</h2>${nt == "granted" ? `<button type="button" class="b alt" onclick="notify('صلاتي','هذا إشعار تجريبي ✅')">إرسال إشعار تجريبي</button>` : `<button type="button" class="b" onclick="askN()">تفعيل الإشعارات</button>`}${P.filter(x => x[0] != "sunrise").map(([k, a]) => `<div class="row"><span>تنبيه ${a}</span><button type="button" class="sw ${S.nt[k] ? "on" : ""}" aria-label="${a}" onclick="S.nt['${k}']=S.nt['${k}']?0:1;save();render()"></button></div>`).join("")}<div class="mu">${nHint(nt)}</div></div>${soundCard()}${calCard()}${appCard()}<div class="card"><h2>المظهر</h2><div class="chips"><button type="button" class="chip" onclick="th('light')">نهاري</button><button type="button" class="chip" onclick="th('dark')">ليلي</button></div></div>`;
+    },
+    about() { return `<div class="card"><h2>عن «صلاتي»</h2><p class="mu">موقع مجاني يعرض مواقيت الصلاة في جميع الدول العربية الاثنتين والعشرين، بالتاريخين الهجري والميلادي.</p><h2>كيف تُحسب المواقيت؟</h2><p class="mu">تُحسب المواقيت فلكيًا مباشرةً في متصفحك من خط العرض والطول وموقع الشمس لكل يوم، مع مراعاة المنطقة الزمنية والتوقيت الصيفي للمدينة. تعتمد الطريقة المختارة زوايا الفجر والعشاء (مثل أم القرى ورابطة العالم الإسلامي والهيئة المصرية)، ويحدد المذهب ظل العصر. قد يختلف الحساب عن التقويم الرسمي بدقيقة إلى دقيقتين، فيُرجى الاعتماد على الجهة الرسمية في بلدك عند الحاجة.</p><p class="mu">التاريخ الهجري وفق تقويم أم القرى وقد يختلف يومًا عن رؤية الهلال المحلية. الإحداثيات تقريبية لمركز كل مدينة.</p></div>`; }
+};
+function rs(a) { return a.map(([i, j]) => `<button type="button" class="chip" onclick="pick(${i},${j})">${C[i].c[j].n} · ${C[i].n}</button>`).join("") || (window.q ? "<span class='mu'>لا توجد نتائج</span>" : ""); }
+function sq() { const q = window.q.trim(), a = []; if (q)
+    C.forEach((c, i) => c.c.forEach((x, j) => { if ((x.n + " " + c.n).includes(q))
+        a.push([i, j]); })); $("#rs").innerHTML = rs(a); }
+
+/* ===== [6] التفاعل: اختيار المدينة، تحديد الموقع، الإشعارات، المظهر، المشاركة ===== */
+function pick(i, j) { S.co = i; S.ci = j; S.my = null; save(); nkey = ""; location.hash = "home"; render(); }
+function geo() {
+  const g = $("#gm");
+  if (!navigator.geolocation) { g.innerHTML = "<span class='err'>المتصفح لا يدعم تحديد الموقع.</span>"; return; }
+  g.textContent = "جارٍ تحديد الموقع… (قد يستغرق ثوانٍ)";
+  const ok = p => {
+    S.my = { n: "موقعي الحالي", lat: p.coords.latitude, lng: p.coords.longitude, tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+    save(); nkey = ""; location.hash = "home"; render();
+  };
+  const fail = e => {
+    const msg = e && e.code === 1
+      ? "تم رفض إذن الموقع. على iPhone: الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← فعّلها ثم اختر المتصفح (Safari أو Chrome) ← «أثناء استخدام التطبيق». ثم ارجع واضغط الزر مرة أخرى."
+      : "تعذّر الحصول على الموقع الآن. تأكد من تشغيل خدمات الموقع (GPS) وجرّب مرة أخرى، أو اختر مدينتك يدويًا.";
+    g.innerHTML = "<span class='err'>" + msg + "</span>";
+  };
+  /* محاولة أولى سريعة (شبكة/واي فاي)، ثم ثانية دقيقة (GPS) */
+  navigator.geolocation.getCurrentPosition(ok, e => {
+    if (e && e.code === 1) return fail(e);
+    navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+}
+function askN() { try {
+    Notification.requestPermission().then(r => { if (r === "granted") { { const none = !Object.values(S.nt).some(Boolean); if (none) for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) S.nt[k] = 1; } save(); toast("تم تفعيل الإشعارات ✅"); notify("صلاتي", "الإشعارات تعمل بنجاح ✅"); } render(); });
+}
+catch (e) {
+    toast("المتصفح لا يدعم الإشعارات");
+} }
+function th(t) { S.theme = t; document.documentElement.dataset.theme = t; save(); }
+function share() { const p = parts(Date.now(), tzn()), t = calc(p.year, p.month, p.day), s = "مواقيت الصلاة – " + city().n + "\n" + P.map(([k, a]) => a + ": " + fmt(t[k])).join("\n") + "\nصلاتي"; if (navigator.share)
+    navigator.share({ title: "صلاتي", text: s }).catch(() => { });
+else
+    navigator.clipboard.writeText(s).then(() => toast("تم نسخ المواقيت"), () => toast("تعذّرت المشاركة"));
+} 
+function route() { const h = location.hash.slice(1); view = V[h] ? h : "home"; render(); scrollTo(0, 0); }
+
+/* ===== PWA: تسجيل Service Worker للعمل بدون إنترنت ===== */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+
+/* ===== الإشعارات: عبر Service Worker (يعمل على أندرويد وتطبيق iOS) مع بديل عادي ===== */
+async function notify(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const opts = { body, icon: "icon-192.png", badge: "icon-192.png", tag: "salati", renotify: true, vibrate: [200, 100, 200], lang: "ar", dir: "rtl" };
+  try {
+    const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg) return reg.showNotification(title, opts);
+  } catch (e) { /* نستخدم البديل */ }
+  try { new Notification(title, opts); } catch (e) {}
+}
+
+/* فحص التنبيهات: يُرسل التنبيه إذا دخل الوقت قبل أقل من 5 دقائق ولم يُرسل بعد.
+   يُستدعى كل ثانية، وأيضًا عند العودة للتطبيق (لأن المتصفح يوقف المؤقتات في الخلفية). */
+function checkN() {
+  const now = Date.now(), p = parts(now, tzn()), t = calc(p.year, p.month, p.day);
+  for (const [k, nm] of P) {
+    if (!S.nt[k] || !t[k] || now < t[k] || now - t[k] > 3e5 || S.ln[k] === t[k]) continue;
+    S.ln[k] = t[k]; save();
+    toast("حان الآن موعد صلاة " + nm);
+    playAlert();
+    if ("Notification" in window && Notification.permission === "granted")
+      notify("🕌 حان الآن وقت صلاة " + nm, city().n + " · " + fmt(t[k]) + " — حيّ على الصلاة");
+  }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkN(); });
+addEventListener("pageshow", checkN);
+addEventListener("focus", checkN);
+
+/* نص توضيحي لحالة الإشعارات حسب الجهاز والإذن */
+function nHint(nt) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  if (!("Notification" in window) || (ios && !app)) return "⚠️ على iPhone لا تعمل الإشعارات من المتصفح: افتح الموقع في Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ثم افتحه من الأيقونة وفعّل الإشعارات.";
+  if (nt === "denied") return "⚠️ الإذن مرفوض. فعّله من إعدادات المتصفح/الموقع ثم أعد المحاولة.";
+  return "تصل التنبيهات عند دخول الوقت والتطبيق مفتوح أو في الخلفية القريبة. إذا أُغلق التطبيق تمامًا قد لا تصل (قيد من المتصفح). افتحه لتصلك التنبيهات المتأخرة (حتى 5 دقائق).";
+}
+
+/* ===== الصوتيات: نغمات مولَّدة بالمتصفح + إمكانية اختيار ملف أذان خاص ===== */
+let actx = null, curAudio = null;
+const TONES = { chime: "نغمة هادئة", bell: "جرس", soft: "دينغ دونغ" };
+
+function ac() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+  } catch (e) { /* المتصفح لا يدعم الصوت */ }
+  return actx;
+}
+addEventListener("pointerdown", ac, { once: true }); /* فتح الصوت بعد أول لمسة (شرط المتصفحات) */
+
+function note(f, t0, dur, vol) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function playTone(name) {
+  if (!ac()) return;
+  const t = actx.currentTime + 0.05, v = S.snd.vol * 0.5;
+  if (name === "bell") [[523.25, 1], [1046.5, .5], [1568, .3], [2093, .15]].forEach(([f, a]) => note(f, t, 3, v * a));
+  else if (name === "soft") { note(659.25, t, 1.4, v); note(523.25, t + 0.6, 2, v); }
+  else [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(f, t + i * 0.28, 1.6, v));
+}
+
+/* تخزين ملف الأذان في IndexedDB (يبقى على الجهاز فقط) */
+const idb = (mode, fn) => new Promise((res, rej) => {
+  const r = indexedDB.open("salati-audio", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("f");
+  r.onerror = () => rej(r.error);
+  r.onsuccess = () => {
+    const tx = r.result.transaction("f", mode), q = fn(tx.objectStore("f"));
+    tx.oncomplete = () => res(q && q.result);
+    tx.onerror = () => rej(tx.error);
+  };
+});
+async function playCustom() {
+  try {
+    const b = await idb("readonly", st => st.get("adhan"));
+    if (!b) return false;
+    sndStop();
+    curAudio = new Audio(URL.createObjectURL(b));
+    curAudio.volume = S.snd.vol;
+    await curAudio.play();
+    return true;
+  } catch (e) { return false; }
+}
+function sndStop() { if (curAudio) { curAudio.pause(); curAudio = null; } }
+async function playAlert(force) {
+  if (!S.snd.on && !force) return;
+  if (S.snd.custom && await playCustom()) return;
+  playTone(S.snd.tone);
+}
+function sndSet(k, v) { S.snd[k] = v; save(); render(); }
+async function sndFile(inp) {
+  const f = inp.files[0];
+  if (!f) return;
+  if (f.size > 15e6) return toast("الملف كبير (الحد 15 ميغابايت)");
+  try {
+    await idb("readwrite", st => st.put(f, "adhan"));
+    S.snd.custom = f.name; save(); toast("تم حفظ ملف الأذان ✅"); render();
+  } catch (e) { toast("تعذّر حفظ الملف"); }
+}
+async function sndDel() {
+  try { await idb("readwrite", st => st.delete("adhan")); } catch (e) { }
+  S.snd.custom = 0; save(); sndStop(); render();
+}
+function soundCard() {
+  const s = S.snd;
+  return `<div class="card"><h2>الصوت</h2>
+<div class="row"><span>تشغيل الصوت عند دخول الوقت</span><button type="button" class="sw ${s.on ? "on" : ""}" aria-label="الصوت" onclick="sndSet('on',S.snd.on?0:1)"></button></div>
+<select aria-label="النغمة" onchange="sndSet('tone',this.value)">${Object.keys(TONES).map(k => `<option value="${k}" ${s.tone == k ? "selected" : ""}>${TONES[k]}</option>`).join("")}</select>
+<input type="range" min="0.1" max="1" step="0.1" value="${s.vol}" aria-label="مستوى الصوت" onchange="S.snd.vol=+this.value;save()">
+<div class="chips"><button type="button" class="chip" onclick="playAlert(true)">▶ تجربة الصوت</button><button type="button" class="chip" onclick="sndStop()">■ إيقاف</button></div>
+<label class="b alt" style="display:block;text-align:center;cursor:pointer;margin-top:10px">${s.custom ? "تغيير ملف الأذان" : "اختيار ملف أذان من جهازك"}<input type="file" accept="audio/*" hidden onchange="sndFile(this)"></label>
+${s.custom ? `<div class="mu">الملف الحالي: ${esc(s.custom)} · <a href="#settings" onclick="sndDel();return false">حذف</a></div>` : ""}
+<div class="mu">يعمل الصوت والتطبيق مفتوح، وعلى iPhone يتبع زر الصمت. عند إغلاق التطبيق يُستعمل صوت إشعار الجهاز.</div></div>`;
+}
+
+/* تنبيهات التقويم: تعمل حتى والتطبيق مغلق، لأن تقويم الهاتف هو الذي ينبّه */
+function calCard() {
+  return `<div class="card"><h2>تنبيهات والتطبيق مغلق</h2><button type="button" class="b" onclick="calFile()">إضافة أوقات 30 يومًا إلى التقويم</button><div class="mu">يضيف الصلوات الخمس لمدينة <b>${esc(city().n)}</b> إلى تقويم هاتفك مع تنبيه عند كل وقت. أعد الإضافة بعد شهر، أو إذا غيّرت المدينة أو طريقة الحساب.</div></div>`;
+}
+function calFile() {
+  const z = ts => new Date(ts).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), now = parts(Date.now(), tzn()), id = `${city().lat},${city().lng}`;
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Salati//AR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(Date.UTC(now.year, now.month - 1, now.day + i)), t = calc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    for (const [k, nm] of P) {
+      if (k === "sunrise" || isNaN(t[k]) || t[k] < Date.now()) continue;
+      L.push("BEGIN:VEVENT", `UID:${d.toISOString().slice(0, 10)}-${k}-${id}@salati`, "DTSTAMP:" + z(Date.now()), "DTSTART:" + z(t[k]), "DTEND:" + z(t[k] + 6e5),
+        "SUMMARY:🕌 صلاة " + nm, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:حان وقت صلاة " + nm, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+    }
+  }
+  L.push("END:VCALENDAR");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+  a.download = "salati.ics"; document.body.appendChild(a); a.click(); a.remove();
+  toast("تم تجهيز ملف التقويم ✅ اختر «إضافة الكل»");
+}
+
+/* تنزيل ملف التعريف: يضيف أيقونة صلاتي إلى الشاشة الرئيسية (مخفي داخل التطبيق المثبّت) */
+function appCard() {
+  if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) return "";
+  return `<div class="card"><h2>تطبيق الآيفون</h2><a class="b" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:12px;background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;font-weight:700;margin-bottom:10px" href="Salati.mobileconfig">تنزيل ملف التعريف</a><div class="mu">اضغط «السماح»، ثم افتح الإعدادات ← «تم تنزيل ملف التعريف» ← «تثبيت». افتح الموقع من Safari.</div></div>`;
+}
+
+/* ===== التشغيل: يجب أن يكون في آخر الملف بعد تعريف كل الثوابت ===== */
+addEventListener("hashchange", route);
+if (S.theme)
+    document.documentElement.dataset.theme = S.theme;
+try {
+    route();
+    setInterval(tick, 1000);
+    tick();
+}
+catch (e) {
+    $("#app").innerHTML = "<div class='card err'>تعذّر حساب المواقيت. يرجى تحديث الصفحة.</div>";
+}
+
+</script>
+</body>
+</html>
